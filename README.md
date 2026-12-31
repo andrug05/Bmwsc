@@ -25,3 +25,12 @@ The app is designed as a separate MGU package and must not modify `waze-on-clust
 ## Current implementation boundary
 
 No actuator command is implemented. Before enabling remote shutter control, identify the DME diagnostic routine and its preconditions for the exact 2021 X5 45e software/I-level. Before implementing remote wiper movement, establish whether a supported diagnostic routine exists for this G05 BDC/wiper-motor configuration.
+
+
+## App v0.1.1
+
+The MGU screen now provides guided service-position and return instructions for the G05 wipers. This uses the documented vehicle-side stalk procedure and does not transmit a command to the wiper motor.
+
+The radiator-shutter tile remains blocked. BMW's documented ISTA test plan `ABL-DIT-AT1214_BX8_KJ` is a diagnostic functional test plan, not proof of a supported remote open/close command. The DME/LIN actuator routine must be identified for the exact vehicle before implementing remote control.
+
+Wiper safety: do not switch the vehicle on while the wipers are folded away; fold them back onto the windshield first. Defrost frozen blades before operating the system.
