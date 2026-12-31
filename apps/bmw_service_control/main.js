@@ -2,7 +2,7 @@
 
 /*
  * BMW Service Control — BMW X5 G05 45e / MGU ID7.
- * v0.1.1: guided wiper service procedure; shutters remain safely blocked.
+ * v0.1.2: DME shutter diagnostic research screen; vehicle commands remain disabled.
  * No UDS, SOME/IP, CAN, or actuator command is transmitted.
  */
 const mgu = require('./kit/mgu');
@@ -14,6 +14,22 @@ function draw(ctx) {
     cv.text('BMW SERVICE CONTROL', 76, 78, 34, '#f2f6ff', { font: 'bold' });
     cv.text('BMW X5 G05 45e  •  iDrive 7', 78, 112, 17, '#8294ad');
     cv.roundRect(76, 140, 1448, 2, 1, '#26354b');
+
+    if (page === 'shutters') {
+        cv.card(76, 164, 1448, 390, 22, [[0,'#17263a'],[1,'#0e1725']]);
+        cv.strokeRoundRect(76, 164, 1448, 390, 22, 2, '#2b405b');
+        cv.text('АКТИВНЫЕ ЖАЛЮЗИ — DME', 112, 216, 27, '#f2f6ff', { font: 'bold' });
+        cv.text('Целевой ECU: DME_BAC2  •  адрес 0x12  •  HWEL 00003DDE', 116, 262, 19, '#dce7f7');
+        cv.text('SWFL 00005D55  •  080.100.006  •  I-Step S18A-24-03-525', 116, 296, 18, '#a9bbd4');
+        cv.roundRect(116, 326, 1328, 2, 1, '#33465e');
+        cv.text('Найдено в описании DME8FF_R (совместимость с DME_BAC2 не доказана):', 116, 366, 18, '#ffc274');
+        cv.text('VARIABLE_AKKS  0x610C   •   SW_POSITION_LUFTKLAPPE: 0–100%', 116, 406, 20, '#dce7f7');
+        cv.text('AKKS_1  0x6013   •   AKKS_2  0x6014', 116, 442, 20, '#dce7f7');
+        cv.text('SYSTEMCHECK_AKKS_1  0xF109   •   SYSTEMCHECK_AKKS_2  0xF10A', 116, 478, 18, '#dce7f7');
+        cv.text('Управление заблокировано: нет подтверждённого mapping для DME_BAC2.', 116, 526, 18, '#ffbd79');
+        cv.text('Нажми «Жалюзи» ещё раз, чтобы вернуться.', 78, 594, 17, '#8496af');
+        return ctx.ui.image('BSC_SHUTTERS', cv);
+    }
 
     if (page === 'wiper_up' || page === 'wiper_down') {
         const returning = page === 'wiper_down';
@@ -47,8 +63,8 @@ function draw(ctx) {
     cv.card(824, 174, 700, 250, 22, [[0,'#30251b'],[1,'#1b1715']]);
     cv.strokeRoundRect(824, 174, 700, 250, 22, 2, '#674a2d');
     cv.text('ЖАЛЮЗИ РАДИАТОРА', 864, 232, 24, '#ffc274', { font: 'bold' });
-    cv.text('Управление пока заблокировано', 864, 294, 21, '#f0d7b8');
-    cv.text('Ожидается подтверждение процедуры DME.', 864, 344, 18, '#c1a98e');
+    cv.text('Диагностические данные DME добавлены', 864, 294, 19, '#f0d7b8');
+    cv.text('Команды пока заблокированы', 864, 344, 19, '#c1a98e');
 
     cv.card(76, 456, 1448, 100, 18, [[0,'#17263a'],[1,'#0e1725']]);
     cv.strokeRoundRect(76, 456, 1448, 100, 18, 2, '#2b405b');
@@ -69,11 +85,11 @@ mgu.run({
             ctx.log.info('Opened documented G05 wiper return instructions');
         });
         ctx.ui.onClick('BTN_SHUTTERS', () => {
-            page = 'home';
-            ctx.log.warn('SHUTTERS_ACTION_BLOCKED: DME actuator command not verified; no command sent');
+            page = page === 'shutters' ? 'home' : 'shutters';
+            ctx.log.warn('SHUTTERS_ACTION_BLOCKED: DME_BAC2 compatibility and request mapping not verified; no command sent');
         });
         const loop = ctx.loop('MAIN', 10, () => draw(ctx));
-        ctx.log.info('BMW Service Control v0.1.1 started in safe guided mode');
+        ctx.log.info('BMW Service Control v0.1.2 started in safe diagnostic mode');
         return { stop() { if (loop && loop.stop) loop.stop(); } };
     }
 });
