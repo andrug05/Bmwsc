@@ -28,6 +28,47 @@ A previously discussed SWFL `00005D55` v`070.130.005` belongs to a different G05
 
 The current app is an interface and guided-procedure scaffold. It does **not** send vehicle commands. The app is designed as a separate MGU package and must not modify `waze-on-cluster`, PANEL routing, or existing cluster-render services.
 
+
+## DME shutter diagnostic mapping — v0.1.2
+
+Target ECU identification supplied from the vehicle SVT:
+
+| Field | Target value |
+|---|---|
+| Base variant | `DME_BAC2` |
+| Physical diagnostic address | `0x12` (decimal 18) |
+| HWEL | `00003DDE` v`003.019.022` |
+| BTLD | `00006198` v`001.045.001` |
+| SWFL | `00005D55` v`080.100.006` |
+| SWFK | `00006253` v`080.100.002` |
+| CAFD | `00002742` v`001.005.110` |
+
+The supplied ECU XML confirms UDS/ISO 14229 support, but does not identify the EDIABAS SGBD used by ISTA for this ECU. The base variant `DME_BAC2` must not be treated as interchangeable with `DME8FF_R`.
+
+The inspected `DME8FF_R` PRG contains these diagnostic function definitions:
+
+| Function | Identifier | Definition |
+|---|---:|---|
+| `AKKS_1` | `0x6013` | Active cooling flap 1, setpoint 0–100% |
+| `AKKS_2` | `0x6014` | Active cooling flap 2, setpoint 0–100% |
+| `VARIABLE_AKKS` | `0x610C` | Variable flap position; `SW_POSITION_LUFTKLAPPE`, 0–100%; 0 = closed, 100 = open |
+| `SYSTEMCHECK_AKKS_1` | `0xF109` | System check for active cooling flap 1 |
+| `SYSTEMCHECK_AKKS_2` | `0xF10A` | System check for active cooling flap 2 |
+| `SYSTEMCHECK_GLF` | `0xF0D5` | Controlled air duct system check |
+
+ISTA ABL `ABL_DIT_AT1214_BX8_KJ2` calls `STEUERN_IO` for `DME8FF_R` with `VARIABLE_AKKS; STA`, and calls `STEUERN_ROUTINE` for `SYSTEMCHECK_GLF`. This corroborates the diagnostic function path in that SGBD, not its compatibility with the target `DME_BAC2`.
+
+### Explicit implementation boundary
+
+- v0.1.2 adds a read-only research/status screen to the MGU app.
+- No raw UDS request is implemented or transmitted.
+- Do not infer the raw `0x2F` payload, IO control identifier, control option, control state encoding, or security sequence from the PRG function IDs alone.
+- Do not map `AKKS_1` / `AKKS_2` to upper/lower physical flaps until independently verified.
+- Do not run `SYSTEMCHECK` routines or actuator control on the vehicle until ISTA's actual SGBD/variant for this ECU and the exact diagnostic request/response sequence have been confirmed against the target SWFL.
+- The MGU UI therefore keeps shutter actuation disabled and labels the `DME8FF_R` findings as unverified for `DME_BAC2`.
+
+Required evidence to enable actuation: ISTA ECU identification showing the actual diagnostic SGBD/variant for this DME, plus the corresponding supported diagnostic parameter mapping and preconditions for the target software.
+
 ## Findings — radiator shutters
 
 - The G05 active radiator flaps are not BDC actuators. The upper and lower flap drives are controlled by the DME over LIN; the upper drive relays LIN communication to the lower drive.
