@@ -2,7 +2,7 @@
   "id": "bmw_service_control",
   "title": "BMW Service Control",
   "description": "Управление жалюзи радиатора и сервисным положением стеклоочистителей BMW G05.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "vendor": "custom",
   "loggingId": "BSC1",
   "iconGlyph": "settings",
