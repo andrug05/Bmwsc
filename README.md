@@ -58,6 +58,29 @@ The inspected `DME8FF_R` PRG contains these diagnostic function definitions:
 
 ISTA ABL `ABL_DIT_AT1214_BX8_KJ2` calls `STEUERN_IO` for `DME8FF_R` with `VARIABLE_AKKS; STA`, and calls `STEUERN_ROUTINE` for `SYSTEMCHECK_GLF`. This corroborates the diagnostic function path in that SGBD, not its compatibility with the target `DME_BAC2`.
 
+
+### ABL parameter-tree clarification (DLL re-inspection)
+
+The embedded EDIABAS parameter tree in both supplied ABL DLLs explicitly labels `STEUERN_IO` as UDS service `$2F InputOutputControlByIdentifier`.
+
+It defines `STEUERPARAMETER` as:
+- `RCTECU`: returnControlToECU
+- `RTD`: resetToDefault
+- `FCS`: freezeCurrentState
+- `STA`: shortTermAdjustment
+
+The same generic parameter tree contains `SW_TV_GLF`, documented as the component control flag for **Gesteuerte Luftführung Klappe 1** (1 = activate control, 0 = deactivate/default). This field is shown in the GLF parameter node, whose default `STATUS` is `GLF`. It must not be assumed to be a required argument for `VARIABLE_AKKS`.
+
+The ABL's DME8FF_R call path previously extracted from its IL uses `STEUERN_IO` with `VARIABLE_AKKS; STA`. The embedded parameter tree separately contains a virtual-variant call configured with `STATUS=VARIABLE_AKKS` and `STEUERPARAMETER=RCTECU`, consistent with a return-control path. This indicates the ABL distinguishes temporary adjustment from returning control to the ECU.
+
+What this establishes:
+- `STA` is the IO-control mode selected for the variable-AKKS adjustment path.
+- `RCTECU` is an explicit return-control mode in the ABL parameterization.
+- `SW_TV_GLF` belongs to the GLF control parameterization and is not evidence of an AKKS activation byte.
+- The ABL XML still does not expose a raw request payload, the actual IO-control identifier bytes, or the exact serialization of `SW_POSITION_LUFTKLAPPE`.
+
+No UDS payload should be synthesized from these labels. Exact encoding must be obtained from the DME8FF_R SGBD/job implementation or an ISTA diagnostic trace, then independently matched to the target `DME_BAC2` software.
+
 ### Explicit implementation boundary
 
 - v0.1.2 adds a read-only research/status screen to the MGU app.
