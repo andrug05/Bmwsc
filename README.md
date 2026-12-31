@@ -4,8 +4,8 @@ MGU / iDrive 7 application for BMW G05.
 
 ## Planned functions
 
-- Kühlerjalousie: open / close radiator grille shutters.
-- Wipers: move to service position / return to normal position.
+- Radiator shutters: live DME identification and read-only feedback over the MGU's TASU diagnostic gateway; actuator control is not enabled yet.
+- Wipers: guided G05 service-position / return procedure using the vehicle's wiper stalk (not remote motor control).
 
 ## Target vehicle and software
 
@@ -26,7 +26,7 @@ A previously discussed SWFL `00005D55` v`070.130.005` belongs to a different G05
 
 ## Safety and integration boundary
 
-The current app is an interface and guided-procedure scaffold. It does **not** send vehicle commands. The app is designed as a separate MGU package and must not modify `waze-on-cluster`, PANEL routing, or existing cluster-render services.
+The current app performs real read-only UDS diagnostics through the MGU's TASU gateway (`22 F1 50`, `22 63 0C`, `22 65 0C`). It does **not** send actuator commands. The app is a separate MGU package and does not modify `waze-on-cluster`, PANEL routing, or existing cluster-render services.
 
 
 ## DME shutter diagnostic mapping — v0.1.2
@@ -142,12 +142,12 @@ Reference for the standard EDIABAS UDS jobs, data types, byte order, and `STEUER
 
 ### Explicit implementation boundary
 
-- v0.1.2 adds a read-only research/status screen to the MGU app.
-- No raw UDS request is implemented or transmitted.
+- v0.1.6 adds live read-only DME discovery (`22 F1 50`) and attempts to read candidate feedback DIDs `0x630C` and `0x650C` from DME address `0x12`.
+- The app sends only the read-only UDS services needed for discovery and data reads; it does not send UDS `0x2F`, `0x31`, or actuator commands.
 - Do not infer the raw `0x2F` payload, IO control identifier, control option, control state encoding, or security sequence from the PRG function IDs alone.
 - Do not map `AKKS_1` / `AKKS_2` to upper/lower physical flaps until independently verified.
 - Do not run `SYSTEMCHECK` routines or actuator control on the vehicle until ISTA's actual SGBD/variant for this ECU and the exact diagnostic request/response sequence have been confirmed against the target SWFL.
-- The MGU UI therefore keeps shutter actuation disabled and labels the `DME8FF_R` findings as unverified for `DME_BAC2`.
+- The MGU UI displays the vehicle-reported SGBD index and live candidate feedback values. Shutter actuation remains disabled until that SGBD and its control mapping are matched to `DME_BAC2` / SWFL `00005D55` v`080.100.006`.
 
 Required evidence to enable actuation: ISTA ECU identification showing the actual diagnostic SGBD/variant for this DME, plus the corresponding supported diagnostic parameter mapping and preconditions for the target software.
 
@@ -167,11 +167,11 @@ Next technical step: inspect the actual ISTA test-plan implementation available 
 - The current app presents guided instructions rather than inventing a BDC or wiper-motor command.
 - Before implementing remote wiper movement, establish whether a supported diagnostic routine exists for this exact G05 BDC/wiper-motor configuration.
 
-## App v0.1.1
+## App v0.1.6
 
-The MGU screen provides guided service-position and return instructions for the G05 wipers. It does not transmit a command to the wiper motor.
+The MGU screen performs live read-only DME discovery and reads the candidate shutter feedback identifiers. The app logs the DME SGBD index and both responses. A DID may be unsupported on the target software; this is reported rather than interpreted as a flap position.
 
-The radiator-shutter tile remains blocked pending verification of the DME diagnostic sequence and its preconditions.
+The radiator-shutter tile does not move the flaps yet. Remote actuator control remains blocked until the vehicle's reported SGBD and exact target software support are confirmed.
 
 Wiper safety: do not switch the vehicle on while the wipers are folded away; fold them back onto the windshield first. Defrost frozen blades before operating the system.
 
