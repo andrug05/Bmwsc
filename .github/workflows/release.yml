@@ -51,6 +51,8 @@ jobs:
           ]
           print("Manifest checks passed")
           PY
+      - name: Check JavaScript syntax
+        run: node --check apps/bmw_service_control/main.js
       - name: Build native OAP packages
         run: python3 kit/tools/build.py --language ru --no-sdk bmw_service_control
       - name: Normalize package versions
