@@ -1,14 +1,20 @@
 {
   "id": "bmw_service_control",
   "title": "BMW Service Control",
-  "description": "Управление жалюзи радиатора и сервисным положением стеклоочистителей BMW G05.",
-  "version": "0.1.5",
+  "description": "Живая диагностика DME и управление сервисными функциями BMW G05.",
+  "version": "0.1.6",
   "vendor": "custom",
   "loggingId": "BSC1",
   "iconGlyph": "settings",
   "mguHmi": [
     "ID7"
   ],
+  "signals": {
+    "de.bmw.infrastructure.VehicleCondition": {
+      "VehicleCondition": "s",
+      "vehicleConditionNoCrc": "s"
+    }
+  },
   "screens": [
     {
       "name": "MAIN",
@@ -25,7 +31,11 @@
         ],
         [
           "BTN_SHUTTERS",
-          "Жалюзи: управление"
+          "Жалюзи: диагностика"
+        ],
+        [
+          "BTN_DME_SCAN",
+          "Обновить DME"
         ]
       ]
     }
