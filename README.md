@@ -98,6 +98,22 @@ The job schema confirms the abstraction level at which EDIABAS accepts the reque
 
 The ABL's separate `RCTECU` mode is the documented return-control option. This is stronger evidence for a proper ECU hand-back path than simply sending a guessed zero value. No direct MGU actuator command is enabled until SGBD compatibility and target-specific request/response behavior are verified.
 
+
+### ISO 14229 control-option byte mapping
+
+The named `STEUERPARAMETER` values in the PRG map to the standardized UDS InputOutputControlParameter byte values:
+
+| ABL / PRG label | Standard byte |
+|---|---:|
+| `RCTECU` | `0x00` |
+| `RTD` | `0x01` |
+| `FCS` | `0x02` |
+| `STA` | `0x03` |
+
+For `VARIABLE_AKKS`, the PRG identifies service `0x2F`, function identifier `0x610C`, and the ABL selects `STA`. This strongly supports an IO-control request using identifier bytes `61 0C` and control-option byte `03`, followed by the encoded `SW_POSITION_LUFTKLAPPE` control state. For return-to-ECU, the corresponding control-option byte is `00`, with no control-state bytes for the standard RCTECU form.
+
+This is a protocol-field mapping, **not an instruction to transmit a request**. The DME-specific control-state format is still unresolved: the PRG says unsigned integer and 0–100%, but does not state whether the wire value is one byte, two bytes, scaled, or otherwise encoded. The exact request must be confirmed from the DME8FF_R implementation or an ISTA trace and then matched to DME_BAC2 / SWFL 080.100.006.
+
 ### Explicit implementation boundary
 
 - v0.1.2 adds a read-only research/status screen to the MGU app.
