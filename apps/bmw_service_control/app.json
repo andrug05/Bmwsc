@@ -16,12 +16,16 @@
       "title": "BMW Service Control",
       "buttons": [
         [
-          "BTN_SHUTTERS",
-          "Жалюзи"
+          "BTN_WIPER_UP",
+          "Дворники: сервис"
         ],
         [
-          "BTN_WIPERS",
-          "Стеклоочистители"
+          "BTN_WIPER_DOWN",
+          "Дворники: возврат"
+        ],
+        [
+          "BTN_SHUTTERS",
+          "Жалюзи: управление"
         ]
       ]
     }
