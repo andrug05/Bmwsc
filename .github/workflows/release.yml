@@ -40,7 +40,7 @@ jobs:
           import json
           p = json.load(open("apps/bmw_service_control/app.json", encoding="utf-8"))
           assert p["id"] == "bmw_service_control"
-          assert p["version"] == "0.1.1"
+          assert p["version"] == "0.1.5"
           assert p.get("mguHmi") == ["ID7"]
           assert p.get("autostart") is False
           assert p["screens"][0]["buttons"] == [
@@ -58,7 +58,7 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import glob, gzip, io, json, os, tarfile
-          app_id, version = "bmw_service_control", "0.1.1"
+          app_id, version = "bmw_service_control", "0.1.5"
           for ext in ("tgz", "mgu"):
               matches = glob.glob(f"dist/{app_id}@{version}-ru.*.{ext}")
               assert len(matches) == 1, f"Expected one Russian {ext} build: {matches}"
@@ -86,24 +86,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TGZ="dist/bmw_service_control@0.1.1.tgz"
-          MGU="dist/bmw_service_control@0.1.1.mgu"
+          TGZ="dist/bmw_service_control@0.1.5.tgz"
+          MGU="dist/bmw_service_control@0.1.5.mgu"
           test -s "$TGZ"
           test -s "$MGU"
-          tar -xzOf "$TGZ" package/package.json | python3 -c "import json,sys; p=json.load(sys.stdin); assert p['name']=='bmw_service_control' and p['version']=='0.1.1' and p.get('mguHmi')==['ID7'], p"
-          tar -xzOf "$MGU" meta.json | python3 -c "import json,sys; p=json.load(sys.stdin); assert p['id']=='bmw_service_control' and p['version']=='0.1.1', p"
+          tar -xzOf "$TGZ" package/package.json | python3 -c "import json,sys; p=json.load(sys.stdin); assert p['name']=='bmw_service_control' and p['version']=='0.1.5' and p.get('mguHmi')==['ID7'], p"
+          tar -xzOf "$MGU" meta.json | python3 -c "import json,sys; p=json.load(sys.stdin); assert p['id']=='bmw_service_control' and p['version']=='0.1.5', p"
           sha256sum "$TGZ" "$MGU" > dist/SHA256SUMS.txt
       - name: Publish GitHub Release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v0.1.1
+          TAG: v0.1.5
         shell: bash
         run: |
           set -euo pipefail
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$TAG" --target "$GITHUB_SHA" \
-              --title "BMW Service Control 0.1.1" \
+              --title "BMW Service Control 0.1.5" \
               --notes "Initial MGU ID7 build. Includes guided G05 wiper service-position/return instructions. Radiator shutter remote actuation remains disabled pending verification of the target DME routine."
           fi
-          gh release upload "$TAG" dist/bmw_service_control@0.1.1.mgu dist/bmw_service_control@0.1.1.tgz dist/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" dist/bmw_service_control@0.1.5.mgu dist/bmw_service_control@0.1.5.tgz dist/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
