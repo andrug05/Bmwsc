@@ -2,7 +2,7 @@
 
 /*
  * BMW Service Control — BMW X5 G05 45e / MGU ID7.
- * v0.1.2: DME shutter diagnostic research screen; vehicle commands remain disabled.
+ * v0.1.5: DME shutter diagnostic research screen; vehicle commands remain disabled.
  * No UDS, SOME/IP, CAN, or actuator command is transmitted.
  */
 const mgu = require('./kit/mgu');
@@ -23,11 +23,11 @@ function draw(ctx) {
         cv.text('SWFL 00005D55  •  080.100.006  •  I-Step S18A-24-03-525', 116, 296, 18, '#a9bbd4');
         cv.roundRect(116, 326, 1328, 2, 1, '#33465e');
         cv.text('Найдено в описании DME8FF_R (совместимость с DME_BAC2 не доказана):', 116, 366, 18, '#ffc274');
-        cv.text('VARIABLE_AKKS  0x610C   •   SW_POSITION_LUFTKLAPPE: 0–100%', 116, 406, 20, '#dce7f7');
-        cv.text('AKKS_1  0x6013   •   AKKS_2  0x6014', 116, 442, 20, '#dce7f7');
-        cv.text('SYSTEMCHECK_AKKS_1  0xF109   •   SYSTEMCHECK_AKKS_2  0xF10A', 116, 478, 18, '#dce7f7');
-        cv.text('UDS IO: STA = 03 (временное); RCTECU = 00 (возврат DME).', 116, 510, 17, '#dce7f7');
-        cv.text('SW_TV_GLF относится к GLF, не подтверждён как параметр AKKS.', 116, 540, 16, '#ffbd79');
+        cv.text('VARIABLE_AKKS  0x610C   •   SW_POSITION_LUFTKLAPPE: 0–100%', 116, 402, 19, '#dce7f7');
+        cv.text('WERT: uint16, старший байт первым; 50% = 00 32, 100% = 00 64', 116, 436, 17, '#dce7f7');
+        cv.text('Кандидат: 2F 61 0C 03 [00 64] — НЕ отправлять без проверки.', 116, 470, 17, '#ffc274');
+        cv.text('Важно: ABL вызывает ARG;VARIABLE_AKKS;STA; без WERT.', 116, 504, 17, '#ffbd79');
+        cv.text('Readback в PRG: 22/630C = ASW (%); 22/650C = ASG.', 116, 536, 16, '#dce7f7');
         cv.text('Нажми «Жалюзи» ещё раз, чтобы вернуться.', 78, 594, 17, '#8496af');
         return ctx.ui.image('BSC_SHUTTERS', cv);
     }
