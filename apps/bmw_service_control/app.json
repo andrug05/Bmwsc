@@ -1,0 +1,34 @@
+{
+  "id": "bmw_service_control",
+  "title": "BMW Service Control",
+  "description": "Управление жалюзи радиатора и сервисным положением стеклоочистителей BMW G05.",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "BSC1",
+  "iconGlyph": "settings",
+  "mguHmi": [
+    "ID7"
+  ],
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "BMW Service Control",
+      "buttons": [
+        [
+          "BTN_SHUTTERS",
+          "Жалюзи"
+        ],
+        [
+          "BTN_WIPERS",
+          "Стеклоочистители"
+        ]
+      ]
+    }
+  ],
+  "requires": {
+    "idrive7-renderd": "2.1.18",
+    "mgu-inputgate": "1.1.0"
+  },
+  "autostart": false
+}
