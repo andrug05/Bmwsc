@@ -92,7 +92,7 @@ The `STEUERN_IO` job metadata in `dme8ff_r.prg` defines:
 
 For `VARIABLE_AKKS`, the SG function table entry is identifier `0x610C`, service `0x2F`, and argument-table reference `ARG_0x610C_D`. That argument table defines `SW_POSITION_LUFTKLAPPE` as a high unsigned integer, 0.0–100.0 percent, with 0 = closed and 100 = open.
 
-**Important distinction:** `0x610C` is the function identifier in the SGBD's `SG_FUNKTIONEN` metadata. The PRG job schema does not label it as a UDS DID or expose the raw `0x2F` IO-control identifier/control-option bytes. Do not construct a raw UDS frame by placing `0x610C` after service byte `0x2F`.
+**Protocol interpretation:** the PRG exposes `0x610C` in the `ID` column of the `SG_FUNKTIONEN` row selected for service `0x2F`. Since `STEUERN_IO` is explicitly the UDS `InputOutputControlByIdentifier` job, this strongly indicates that `0x610C` is the IO-control identifier field for `VARIABLE_AKKS` (wire-order bytes would be `61 0C`). It is not a standalone UDS service or a RoutineControl identifier. The remaining unknowns are the exact `controlOptionRecord` value selected for `STA`, the encoded width/scaling/byte order of `SW_POSITION_LUFTKLAPPE`, and the complete request framing as produced by EDIABAS. Treat the identifier mapping as a strong PRG-based interpretation, not a verified on-vehicle trace.
 
 The job schema confirms the abstraction level at which EDIABAS accepts the request: select `STATUS=VARIABLE_AKKS`, select `STEUERPARAMETER=STA` for temporary adjustment, and provide `WERT` according to `ARG_0x610C_D`. It does **not** by itself prove that the target `DME_BAC2` accepts this SGBD mapping or reveal the transport-layer encoding.
 
