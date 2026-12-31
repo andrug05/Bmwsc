@@ -81,6 +81,23 @@ What this establishes:
 
 No UDS payload should be synthesized from these labels. Exact encoding must be obtained from the DME8FF_R SGBD/job implementation or an ISTA diagnostic trace, then independently matched to the target `DME_BAC2` software.
 
+
+### DME8FF_R PRG job schema — confirmed
+
+The `STEUERN_IO` job metadata in `dme8ff_r.prg` defines:
+- `ARGUMENT_SPALTE`: select SG function columns `ARG`, `ID`, or `LABEL`.
+- `STATUS`: select a function in `SG_FUNKTIONEN` and resolve its argument/result-table mapping.
+- `STEUERPARAMETER`: optional IO-control mode: `RCTECU`, `RTD`, `FCS`, or `STA`. If omitted, no InputOutputControlParameter is included in the request.
+- `WERT`: value(s) defined by the selected function's `ARG_TABELLE`.
+
+For `VARIABLE_AKKS`, the SG function table entry is identifier `0x610C`, service `0x2F`, and argument-table reference `ARG_0x610C_D`. That argument table defines `SW_POSITION_LUFTKLAPPE` as a high unsigned integer, 0.0–100.0 percent, with 0 = closed and 100 = open.
+
+**Important distinction:** `0x610C` is the function identifier in the SGBD's `SG_FUNKTIONEN` metadata. The PRG job schema does not label it as a UDS DID or expose the raw `0x2F` IO-control identifier/control-option bytes. Do not construct a raw UDS frame by placing `0x610C` after service byte `0x2F`.
+
+The job schema confirms the abstraction level at which EDIABAS accepts the request: select `STATUS=VARIABLE_AKKS`, select `STEUERPARAMETER=STA` for temporary adjustment, and provide `WERT` according to `ARG_0x610C_D`. It does **not** by itself prove that the target `DME_BAC2` accepts this SGBD mapping or reveal the transport-layer encoding.
+
+The ABL's separate `RCTECU` mode is the documented return-control option. This is stronger evidence for a proper ECU hand-back path than simply sending a guessed zero value. No direct MGU actuator command is enabled until SGBD compatibility and target-specific request/response behavior are verified.
+
 ### Explicit implementation boundary
 
 - v0.1.2 adds a read-only research/status screen to the MGU app.
