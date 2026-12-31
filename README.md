@@ -114,6 +114,32 @@ For `VARIABLE_AKKS`, the PRG identifies service `0x2F`, function identifier `0x6
 
 This is a protocol-field mapping, **not an instruction to transmit a request**. The DME-specific control-state format is still unresolved: the PRG says unsigned integer and 0–100%, but does not state whether the wire value is one byte, two bytes, scaled, or otherwise encoded. The exact request must be confirmed from the DME8FF_R implementation or an ISTA trace and then matched to DME_BAC2 / SWFL 080.100.006.
 
+
+### DME8FF_R control-state encoding — PRG table interpretation
+
+The SGBD Generator guide defines `unsigned int` as a 2-byte (16-bit) value and defines `L/H=high` as high byte first, then low byte. In `ARG_0x610C_D`, `SW_POSITION_LUFTKLAPPE` is `high / unsigned int`, unit `%`, range 0–100, with no MUL/DIV/ADD conversion. Therefore the PRG-described control state is a direct unsigned 16-bit big-endian percentage:
+- 0% = `00 00`
+- 50% = `00 32`
+- 100% = `00 64`
+
+Combining the PRG `SG_FUNKTIONEN` row (`VARIABLE_AKKS`, ID `0x610C`, service `0x2F`), the ABL's explicit `STA` selection, and the standard UDS IO-control option mapping yields this **candidate field layout** for a 100% request:
+`2F 61 0C 03 00 64`
+This is not a verified on-vehicle trace. The exact payload still needs confirmation against the ECU's actual SGBD and a captured ISTA request/response; it must not be sent to the target DME based only on this research.
+
+### Important ABL finding: no explicit setpoint in the test-plan call
+
+The IL string sequence in both supplied ABL DLLs contains the DME8FF_R call arguments `ARG;VARIABLE_AKKS;STA;` and does **not** include the fourth `WERT` argument. The same PRG's `ARG_0x610C_D` defines `SW_POSITION_LUFTKLAPPE` as the control value. The generic BMW SGBD Generator guide describes `WERT` as the value transferred for IO control when the function has a parameter table. Consequently, this ABL call proves that the test plan selects the `VARIABLE_AKKS` IO-control function and `STA`, but it does not demonstrate a requested flap position or prove that a valid position-setting request is actually transmitted by that call. Do not treat the ABL call alone as a tested open/close sequence.
+
+### Candidate DME8FF_R readback signals
+
+The PRG also contains service-`0x22` entries:
+- `ASW_VARIABLE_AKKS`, ID `0x630C`, result `STAT_ASW_VARIABLE_AKKS_WERT`, unit `%`: described as the tester's control value for variable air guidance.
+- `ASG_VARIABLE_AKKS`, ID `0x650C`, result `STAT_ASG_VARIABLE_AKKS_WERT`: described as the output actuating variable for variable air guidance.
+
+These are candidate DME diagnostic feedback values, not verified physical flap-angle measurements. Their availability and interpretation on the target `DME_BAC2` remain unconfirmed.
+
+Reference for the standard EDIABAS UDS jobs, data types, byte order, and `STEUERN_IO` arguments: https://www.scribd.com/document/447579306/Anleitung-STATUS-STEUERN-UDS
+
 ### Explicit implementation boundary
 
 - v0.1.2 adds a read-only research/status screen to the MGU app.
