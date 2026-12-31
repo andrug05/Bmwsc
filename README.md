@@ -14,3 +14,14 @@ The initial build is an interface and integration scaffold only. It does **not**
 Target vehicle: BMW X5 G05 45e, model year 2021, MGU ID7.
 
 The app is designed as a separate MGU package and must not modify `waze-on-cluster`, PANEL routing, or existing cluster-render services.
+
+
+## Findings — vehicle architecture
+
+- The G05 active radiator flaps are not BDC actuators. BMW technical information describes the upper and lower flap drives on a LIN bus connected to the DME/DDE; the upper drive relays LIN communication to the lower drive. The DME calculates cooling demand using several temperature and vehicle-state inputs. A direct BDC command is therefore the wrong integration assumption.
+- The upper and lower flap drives are distinct actuators. A future app action must identify the exact fitted hardware and use a supported DME diagnostic/service routine, with response and fault checks.
+- The G05 wiper fold-out/service position is documented as a vehicle-side stalk procedure. It should initially be presented as guided instructions rather than an invented BDC command.
+
+## Current implementation boundary
+
+No actuator command is implemented. Before enabling remote shutter control, identify the DME diagnostic routine and its preconditions for the exact 2021 X5 45e software/I-level. Before implementing remote wiper movement, establish whether a supported diagnostic routine exists for this G05 BDC/wiper-motor configuration.
