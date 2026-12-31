@@ -34,3 +34,18 @@ The MGU screen now provides guided service-position and return instructions for 
 The radiator-shutter tile remains blocked. BMW's documented ISTA test plan `ABL-DIT-AT1214_BX8_KJ` is a diagnostic functional test plan, not proof of a supported remote open/close command. The DME/LIN actuator routine must be identified for the exact vehicle before implementing remote control.
 
 Wiper safety: do not switch the vehicle on while the wipers are folded away; fold them back onto the windshield first. Defrost frozen blades before operating the system.
+
+
+## Vehicle-specific DME identification already available
+
+Previously supplied SVT data for the target G05 45e identifies:
+- DME base variant: `DME_BAC2`
+- HWEL: `00003DDE` v`003.019.022`
+- BTLD: `00006198` v`001.045.001`
+- SWFL: `00005D55` v`080.100.006`
+- SWFK: `00006253` v`080.100.002`
+- CAFD: `00002742` v`001.005.110`
+
+This identifies the DME software family to target during further analysis, but does not reveal the private diagnostic routine ID or establish that a remotely callable shutter command exists. A previously discussed SWFL `00005D55` v`070.130.005` was explicitly identified as belonging to a different G05 45e and must not be used as the target vehicle's software.
+
+BMW service information names `ABL-DIT-AT1214_BX8_KJ` as the ISTA functional test plan for the radiator blind system. It is a workshop diagnostic test plan; it is not evidence of a stable public UDS routine suitable for an MGU app.
