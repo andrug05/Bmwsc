@@ -26,7 +26,7 @@ function draw(ctx) {
         cv.text('VARIABLE_AKKS  0x610C   •   SW_POSITION_LUFTKLAPPE: 0–100%', 116, 406, 20, '#dce7f7');
         cv.text('AKKS_1  0x6013   •   AKKS_2  0x6014', 116, 442, 20, '#dce7f7');
         cv.text('SYSTEMCHECK_AKKS_1  0xF109   •   SYSTEMCHECK_AKKS_2  0xF10A', 116, 478, 18, '#dce7f7');
-        cv.text('ISTA ABL: STA = временное управление; RCTECU = возврат DME.', 116, 510, 17, '#dce7f7');
+        cv.text('UDS IO: STA = 03 (временное); RCTECU = 00 (возврат DME).', 116, 510, 17, '#dce7f7');
         cv.text('SW_TV_GLF относится к GLF, не подтверждён как параметр AKKS.', 116, 540, 16, '#ffbd79');
         cv.text('Нажми «Жалюзи» ещё раз, чтобы вернуться.', 78, 594, 17, '#8496af');
         return ctx.ui.image('BSC_SHUTTERS', cv);
